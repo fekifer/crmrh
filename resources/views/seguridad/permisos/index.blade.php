@@ -6,8 +6,9 @@
     <link rel="stylesheet" href="{{ asset('build/libs/gridjs/theme/mermaid.min.css') }}">
 @endsection
 @section('script')
-    <script src="{{ URL::asset('build/js/modules/seguridad/permisos/index.js') }}"></script>
     <script src="{{ URL::asset('build/libs/gridjs/gridjs.umd.js') }}"></script>
+    <script src="{{ URL::asset('build/js/modules/seguridad/permisos/index.js') }}"></script>
+    <script src="{{ URL::asset('/build/libs/sweetalert2/sweetalert2.all.min.js') }}"></script>
 @endsection
 @section('content')
     <div class="row">
@@ -18,14 +19,6 @@
                         <div class="col-lg-4">
                             <h4 class="mb-0">Catálogo de Permisos</h4>
                         </div>
-                        <div class="col-lg-4">
-                            <div class="search-box">
-                                <input type="text" class="form-control border-0"
-                                    id="searchResultList"placeholder="Buscar por nombre" autocomplete="off">
-                                <i class="ri-search-line search-icon"></i>
-                            </div>
-                        </div>
-
                     </div>
                 </div>
             </div>
@@ -41,62 +34,40 @@
                 </div>
             </div>
         </div>
-
         <div class="col-lg-9">
             <div class="card">
                 <div class="card-body">
                     <!-- Grid.js generará la tabla aquí -->
-                    <div id="gridPermisos" class="table-card" data-url="{{ route('seguridad.permisos.buscar') }}"></div>
+
+                    <div id="tabla-permisos" data-permisos="{{ $permisos->toJson() }}"
+                        data-ruta-mostrar="{{ route('seguridad.permisos.show', ['permiso' => '__ID__']) }}"
+                        data-ruta-editar="{{ route('seguridad.permisos.edit', ['permiso' => '__ID__']) }}"
+                        data-ruta-eliminar="{{ route('seguridad.permisos.destroy', ['permiso' => '__ID__']) }}">
+                    </div>
+
                 </div>
             </div>
         </div>
+    </div>
+    {{-- Modal para crear permisos --}}
+    @include('seguridad.permisos.create')
 
+    {{-- Aquí cargaremos dinámicamente edit.blade.php --}}
+    <div id="contenedor-modal-editar"></div>
+
+    <!-- Aquí se cargará show.blade.php -->
+    <div id="contenedor-modal-mostrar"></div>
+
+    {{-- Configuración existente --}}
+    <div id="configuracionPermiso" data-abrir-modal="{{ ($abrirModalCrear ?? false) || $errors->any() ? '1' : '0' }}" hidden>
     </div>
 
-    <!-- Modal -->
-    <div class="modal fade" id="AgregarPermisoModal" tabindex="-1" aria-labelledby="AgregarPermisoModalLabel" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content">
-                <div class="modal-header p-4 pb-0 m-2">
-                    <h1 class="modal-title fs-5 fw-bold" id="AgregarPermisoModalLabel">Nuevo Permiso</h1>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" id="addContact-btnClose"
-                        aria-label="Close"></button>
-                </div>
-                <div class="modal-body pt-0 p-4">
-                    <form id="formAgregarPermiso" autocomplete="off" class="needs-validation p-2" novalidate
-                        action="{{ route('seguridad.permisos.store') }}"
-                        data-update-url="{{ route('seguridad.permisos.update', ['permiso' => '__PERMISO_ID__']) }}" method="POST">
-                        @csrf
-                        <input type="hidden" id="rolId-input" class="form-control" value="">
-                        <div class="text-center mb-3">
 
-                        </div>
-                        <div class="d-flex flex-column gap-3">
-                            <div>
-                                <label for="name" class="form-label">Nombre del Permiso</label>
-                                <input type="text" class="form-control" id="name" name="name"
-                                    placeholder="Nombre del Permiso" required />
-                            </div>
-                            <div>
-                                <label for="name" class="form-label">Tipo Inicio de Sesión</label>
-                                <select class="form-control table-bordered" name="guard_name" id="guard_name">
-                                    <option value="0">Seleccione</option>
-                                    @foreach ($tiposSesion as $tipo)
-                                        <option value="{{ $tipo->TIPO_SESION }}"
-                                            {{ old('TIPO_SESION') == $tipo->TIPO_SESION ? 'selected' : '' }}>
-                                            {{ $tipo->TIPO_SESION }}
-                                        </option>
-                                    @endforeach
-                                </select>
-                            </div>
-                        </div>
-                        <div class="text-end">
-                            <button type="submit" class="btn btn-secondary" id="guardar">Agregar Permiso</button>
-                        </div>
-                </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    </div>
+    {{-- Formulario para eliminar permisos --}}
+    <form id="formEliminarPermiso" method="POST" class="d-none">
+
+        @csrf
+        @method('DELETE')
+
+    </form>
 @endsection

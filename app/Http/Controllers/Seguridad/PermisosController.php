@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Seguridad;
 
 use App\Http\Controllers\Controller;
-use App\Http\Managers\Seguridad\PermisosManager;
 use App\Models\Seguridad\Permisos;
+use App\Models\Seguridad\TiposSesion;
 use Illuminate\Http\Request;
 
 class PermisosController extends Controller
@@ -12,49 +12,76 @@ class PermisosController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index()
     {
-        $permisosManager = new PermisosManager($request);
-        $tiposSesion = $permisosManager->obtenerGuard();
-        return view('seguridad.permisos.index', compact('tiposSesion'));
+        $permisos = Permisos::all();
+        $tipoSesiones = TiposSesion::all();
+        return view('seguridad.permisos.index', compact('permisos','tipoSesiones'));
     }
-    public function buscar(Request $request)
+
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create()
     {
-        if ($request->ajax()) {
-            $permisos = new PermisosManager($request);
-            $resultado = $permisos->buscarTodos();
-            return response()->json(['data' => $resultado ?? []]);
-        }
+        $tipoSesiones = TiposSesion::all();
+        return view('seguridad.permisos.create',compact('tipoSesiones'));
     }
+
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
     {
         Permisos::create($request->all());
-        return redirect('seguridad/permisos');
+
+        return redirect()->route('seguridad.permisos.index')->with('success', 'El permiso se registró correctamente.');
     }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(Permisos $permiso)
+    {
+        return view('seguridad.permisos.show', ['permiso' => $permiso]);
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(int $permiso)
+    {
+        $permisos = Permisos::find($permiso);
+        $tipoSesiones = TiposSesion::all();
+        return view('seguridad.permisos.edit', compact('permisos','tipoSesiones'));
+    }
+
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, Permisos $permiso)
+    public function update(Request $request,Permisos $permiso)
     {
-        $permiso->update($request->all());
-        return redirect('seguridad/permisos');
+        $permiso->update(
+            $request->only([
+                'name',
+                'guard_name'
+            ])
+        );
+
+        return redirect()
+            ->route('seguridad.permisos.index')
+            ->with('success', 'Rol actualizado correctamente.');
     }
-    public function eliminar(Permisos $permiso)
+
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(Permisos $permiso)
     {
-        $permisos = new PermisosManager($permiso);
-        $permisos->eliminarPermiso();
-        return redirect('seguridad/permisos');
-    }
-    public function activarInactivar(Permisos $permiso)
-    {
-        /*echo '<pre>';
-        dd($permiso->toArray());
-        die;*/
-        $permisos = new PermisosManager($permiso);
-        $permisos->activarInactivarPermiso();
-        return redirect('seguridad/permisos');
+        $permiso->delete();
+
+        return redirect()
+            ->route('seguridad.permisos.index')
+            ->with('success', 'El permiso se eliminó correctamente.');
     }
 }

@@ -3,9 +3,6 @@
 namespace App\Http\Controllers\Seguridad;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\StorePruebaRequest;
-use App\Http\Requests\UpdatePruebaRequest;
-use App\Models\Prueba;
 use App\Models\Seguridad\Roles;
 use App\Models\Seguridad\TiposSesion;
 use Illuminate\Http\Request;
